@@ -9,6 +9,10 @@ export const heroContent = {
   },
   actions: [
     { label: "Discover Our Story", href: "#brand-story", variant: "primary" },
-    { label: "Explore the Collection", href: "#products", variant: "outline" },
+    {
+      label: "Explore the Collection",
+      href: "#collection",
+      variant: "outline",
+    },
   ],
 };

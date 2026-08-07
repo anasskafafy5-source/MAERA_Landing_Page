@@ -23,11 +23,38 @@ const nodeStates = [
   },
 ];
 
-export default function StoryTimeline({ progress, reduceMotion }) {
+const stickyNodeStates = [
+  {
+    reached: [0, 0.02, 1],
+    glow: [0, 0.02, 0.28, 0.39],
+    glowValues: [0, 1, 1, 0],
+  },
+  {
+    reached: [0.28, 0.36, 1],
+    glow: [0.28, 0.36, 0.62, 0.73],
+    glowValues: [0, 1, 1, 0],
+  },
+  {
+    reached: [0.62, 0.7, 1],
+    glow: [0.62, 0.7, 1],
+    glowValues: [0, 1, 1],
+  },
+];
+
+const stickyNodePositions = ["top-1/4", "top-1/2", "top-3/4"];
+
+export default function StoryTimeline({
+  progress,
+  reduceMotion,
+  chapters = [],
+  sticky = false,
+}) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 left-0 w-12 md:left-1/2 md:w-20 md:-translate-x-1/2"
+      className={`pointer-events-none absolute inset-y-0 w-12 md:left-1/2 md:w-20 md:-translate-x-1/2 ${
+        sticky ? "left-1/2 -translate-x-1/2" : "left-0"
+      }`}
     >
       <svg
         viewBox="0 0 80 1000"
@@ -51,12 +78,30 @@ export default function StoryTimeline({ progress, reduceMotion }) {
           style={{ pathLength: reduceMotion ? 1 : progress }}
         />
       </svg>
+
+      {sticky &&
+        chapters.map((chapter, index) => (
+          <StoryNode
+            key={chapter.id}
+            index={index}
+            chapter={chapter.chapter}
+            progress={progress}
+            reduceMotion={reduceMotion}
+            sticky
+          />
+        ))}
     </div>
   );
 }
 
-export function StoryNode({ index, chapter, progress, reduceMotion }) {
-  const state = nodeStates[index];
+export function StoryNode({
+  index,
+  chapter,
+  progress,
+  reduceMotion,
+  sticky = false,
+}) {
+  const state = sticky ? stickyNodeStates[index] : nodeStates[index];
   const reachedOpacity = useTransform(
     progress,
     state.reached,
@@ -70,7 +115,13 @@ export function StoryNode({ index, chapter, progress, reduceMotion }) {
   const glowScale = useTransform(glowOpacity, [0, 1], [0.9, 1]);
 
   return (
-    <div className="absolute left-2 top-12 z-20 md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2">
+    <div
+      className={`absolute z-20 ${
+        sticky
+          ? `left-1/2 -translate-x-1/2 -translate-y-1/2 ${stickyNodePositions[index]}`
+          : "left-2 top-12 md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2"
+      }`}
+    >
       <div className="relative flex size-8 items-center justify-center rounded-full border border-border bg-surface md:size-10">
         <motion.span
           className="absolute -inset-2 rounded-full bg-accent/15"
